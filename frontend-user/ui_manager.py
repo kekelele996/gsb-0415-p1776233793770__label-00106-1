@@ -234,7 +234,7 @@ class UIManager(QWidget):
             return
 
         card_width = 550
-        card_height = 450
+        card_height = 580
         card_x = (SCREEN_WIDTH - card_width) // 2
         card_y = (SCREEN_HEIGHT - card_height) // 2
         card_rect = QRectF(card_x, card_y, card_width, card_height)
@@ -283,8 +283,43 @@ class UIManager(QWidget):
                     painter.setPen(QPen(COLORS['text_light']))
                     painter.drawText(QRectF(star_x - 15, star_y - 15, 30, 30), Qt.AlignCenter, "☆")
 
+        history_y = card_y + 300
+        font.setPointSize(FONT_SMALL)
+        font.setBold(True)
+        painter.setFont(font)
+        painter.setPen(QPen(COLORS['primary']))
+        painter.drawText(QRectF(card_x, history_y, card_width, 25), Qt.AlignCenter, "最近得分记录")
+
+        history_y += 30
+        level_history = self.game_manager.data_manager.get_level_history(result['level'], limit=5)
+        font.setBold(False)
+        font.setPointSize(FONT_SMALL)
+        painter.setFont(font)
+
+        if level_history:
+            for i, record in enumerate(level_history):
+                record_y = history_y + i * 25
+                score_text = f"{record['score']}分"
+                if record['result'] == 'win':
+                    stars_text = "★" * record['stars'] + "☆" * (3 - record['stars'])
+                    text = f"  {score_text}  {stars_text}"
+                else:
+                    text = f"  {score_text}  (未通关)"
+
+                if i == 0:
+                    painter.setPen(QPen(COLORS['success']))
+                    text = "本次 →" + text
+                else:
+                    painter.setPen(QPen(COLORS['text_light']))
+                    text = f"  {i}次前" + text
+
+                painter.drawText(QRectF(card_x + 50, record_y, card_width - 100, 25), Qt.AlignLeft, text)
+        else:
+            painter.setPen(QPen(COLORS['text_light']))
+            painter.drawText(QRectF(card_x, history_y, card_width, 25), Qt.AlignCenter, "暂无历史记录")
+
         self.game_manager.result_buttons = []
-        button_y = card_y + 320
+        button_y = card_y + 480
         button_width = 130
         button_spacing = 20
 
@@ -367,12 +402,20 @@ class UIManager(QWidget):
             painter.drawText(rect, Qt.AlignCenter, str(level_num))
             if is_unlocked:
                 score = self.game_manager.data_manager.get_level_score(level_num)
+                stars = self.game_manager.data_manager.get_level_stars(level_num)
                 if score > 0:
                     font.setPointSize(FONT_SMALL)
                     painter.setFont(font)
                     painter.setPen(QPen(COLORS['text_light']))
                     painter.drawText(QRectF(x, y + btn_size + 5, btn_size, 20),
-                                   Qt.AlignCenter, str(score))
+                                   Qt.AlignCenter, f"{score}分")
+                if stars > 0:
+                    star_text = "★" * stars
+                    font.setPointSize(FONT_SMALL)
+                    painter.setFont(font)
+                    painter.setPen(QPen(COLORS['warning']))
+                    painter.drawText(QRectF(x, y + btn_size + 22, btn_size, 18),
+                                   Qt.AlignCenter, star_text)
                 self.game_manager.level_buttons.append((f'level_{level_num}', rect))
 
         back_rect = self._draw_button(painter, '返回', 50, SCREEN_HEIGHT - 80, 120, 50, COLORS['text_light'])
