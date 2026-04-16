@@ -1,0 +1,124 @@
+[
+  {
+    "level": 1,
+    "grid_size": [6, 6],
+    "colors": 3,
+    "target_score": 500,
+    "max_moves": 20,
+    "obstacles": [],
+    "special_elements": [],
+    "time_limit": null,
+    "description": "新手引导 - 学习基本操作",
+    "is_tutorial": true,
+    "tutorial_tips": [
+      "基本操作：先点击一个元素，再点击相邻元素完成交换",
+      "相邻指上下左右四个方向，斜向不能交换",
+      "尝试交换能形成三连的元素，无效交换会弹回"
+    ]
+  },
+  {
+    "level": 2,
+    "grid_size": [6, 6],
+    "colors": 3,
+    "target_score": 800,
+    "max_moves": 18,
+    "obstacles": [],
+    "special_elements": [],
+    "time_limit": null,
+    "description": "新手引导 - 熟悉匹配规则",
+    "is_tutorial": true,
+    "tutorial_tips": [
+      "匹配规则：三个或更多同色横向或纵向连成一线即可消除",
+      "消除后上方元素会下落填补空位，可能产生连击",
+      "无效交换不扣步数，但会浪费一次机会"
+    ]
+  },
+  {
+    "level": 3,
+    "grid_size": [7, 7],
+    "colors": 4,
+    "target_score": 1200,
+    "max_moves": 15,
+    "obstacles": [],
+    "special_elements": [],
+    "time_limit": null,
+    "description": "基础难度 - 引入连击系统"
+  },
+  {
+    "level": 4,
+    "grid_size": [7, 7],
+    "colors": 4,
+    "target_score": 1500,
+    "max_moves": 15,
+    "obstacles": [],
+    "special_elements": [],
+    "time_limit": null,
+    "description": "基础难度 - 提升连击技巧"
+  },
+  {
+    "level": 5,
+    "grid_size": [8, 8],
+    "colors": 5,
+    "target_score": 1800,
+    "max_moves": 18,
+    "obstacles": ["stone", "stone", "stone"],
+    "special_elements": ["bomb", "rainbow"],
+    "time_limit": null,
+    "description": "中等难度 - 炸弹和彩虹元素"
+  },
+  {
+    "level": 6,
+    "grid_size": [8, 8],
+    "colors": 5,
+    "target_score": 2200,
+    "max_moves": 16,
+    "obstacles": ["stone", "stone", "stone", "stone", "stone"],
+    "special_elements": ["bomb", "rainbow"],
+    "time_limit": null,
+    "description": "中等难度 - 增加障碍物"
+  },
+  {
+    "level": 7,
+    "grid_size": [9, 9],
+    "colors": 6,
+    "target_score": 2600,
+    "max_moves": 20,
+    "obstacles": ["stone", "stone", "stone", "stone", "stone", "stone", "ice", "ice", "ice"],
+    "special_elements": ["bomb", "rainbow", "row_clear", "column_clear"],
+    "time_limit": null,
+    "description": "困难难度 - 横竖消除器"
+  },
+  {
+    "level": 8,
+    "grid_size": [9, 9],
+    "colors": 6,
+    "target_score": 3000,
+    "max_moves": 18,
+    "obstacles": ["stone", "stone", "stone", "stone", "stone", "stone", "stone", "stone", "ice", "ice", "ice", "ice"],
+    "special_elements": ["bomb", "rainbow", "row_clear", "column_clear"],
+    "time_limit": null,
+    "description": "困难难度 - 复杂障碍组合"
+  },
+  {
+    "level": 9,
+    "grid_size": [10, 10],
+    "colors": 6,
+    "target_score": 3500,
+    "max_moves": 22,
+    "obstacles": ["stone", "stone", "stone", "stone", "stone", "stone", "stone", "stone", "ice", "ice", "ice", "ice", "ice", "chain", "chain", "chain", "chain"],
+    "special_elements": ["bomb", "rainbow", "row_clear", "column_clear"],
+    "time_limit": 10,
+    "description": "专家难度 - 锁链与时间压力"
+  },
+  {
+    "level": 10,
+    "grid_size": [10, 10],
+    "colors": 6,
+    "target_score": 4000,
+    "max_moves": 20,
+    "obstacles": ["stone", "stone", "stone", "stone", "stone", "stone", "stone", "stone", "stone", "stone", "ice", "ice", "ice", "ice", "ice", "ice", "chain", "chain", "chain", "chain", "chain", "chain"],
+    "special_elements": ["bomb", "rainbow", "row_clear", "column_clear"],
+    "time_limit": 10,
+    "description": "专家难度 - 终极挑战（锁链迷阵）"
+  }
+]
