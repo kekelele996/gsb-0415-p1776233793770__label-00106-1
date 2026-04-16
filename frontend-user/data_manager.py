@@ -28,6 +28,7 @@ class DataManager:
                 'highest_level': 1,
                 'level_scores': {},
                 'level_stars': {},  # 添加星级数据
+                'level_score_history': {},  # 关卡得分历史记录
                 'settings': {
                     'music_volume': 0.5,
                     'sfx_volume': 0.7,
@@ -71,7 +72,35 @@ class DataManager:
         if score > current_score:
             level_scores[str(level)] = score
             self.data['player_data']['level_scores'] = level_scores
-            self.save_data()
+        
+        # 保存得分历史记录，最多保留最近10次
+        level_key = str(level)
+        if 'level_score_history' not in self.data['player_data']:
+            self.data['player_data']['level_score_history'] = {}
+        
+        score_history = self.data['player_data']['level_score_history']
+        if level_key not in score_history:
+            score_history[level_key] = []
+        
+        score_history[level_key].append({
+            'score': score,
+            'timestamp': int(os.time())
+        })
+        
+        # 只保留最近10条记录
+        if len(score_history[level_key]) > 10:
+            score_history[level_key] = score_history[level_key][-10:]
+        
+        self.data['player_data']['level_score_history'] = score_history
+        self.save_data()
+    
+    def get_level_score_history(self, level):
+        """获取关卡得分历史记录"""
+        if 'level_score_history' not in self.data['player_data']:
+            return []
+        
+        score_history = self.data['player_data']['level_score_history']
+        return score_history.get(str(level), [])
     
     def get_level_stars(self, level):
         """获取关卡星级"""
@@ -108,4 +137,5 @@ class DataManager:
         self.data['player_data']['highest_level'] = 1
         self.data['player_data']['level_scores'] = {}
         self.data['player_data']['level_stars'] = {}
+        self.data['player_data']['level_score_history'] = {}
         self.save_data()
