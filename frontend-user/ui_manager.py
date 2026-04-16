@@ -234,7 +234,7 @@ class UIManager(QWidget):
             return
 
         card_width = 550
-        card_height = 450
+        card_height = 600
         card_x = (SCREEN_WIDTH - card_width) // 2
         card_y = (SCREEN_HEIGHT - card_height) // 2
         card_rect = QRectF(card_x, card_y, card_width, card_height)
@@ -283,8 +283,39 @@ class UIManager(QWidget):
                     painter.setPen(QPen(COLORS['text_light']))
                     painter.drawText(QRectF(star_x - 15, star_y - 15, 30, 30), Qt.AlignCenter, "☆")
 
+        history_y = card_y + 300
+        history = self.game_manager.data_manager.get_level_history(result['level'], limit=5)
+        if history:
+            font.setPointSize(FONT_SMALL)
+            painter.setFont(font)
+            painter.setPen(QPen(COLORS['primary']))
+            painter.drawText(QRectF(card_x, history_y, card_width, 30), Qt.AlignCenter, "最近记录")
+
+            history_y += 35
+            item_height = 30
+            item_width = card_width - 80
+            item_x = card_x + 40
+
+            for i, record in enumerate(history):
+                record_y = history_y + i * item_height
+                result_text = '✓' if record['result'] == 'win' else '✗'
+                result_color = COLORS['success'] if record['result'] == 'win' else COLORS['danger']
+
+                painter.setPen(QPen(COLORS['text_light']))
+                painter.drawText(QRectF(item_x, record_y, 100, item_height), Qt.AlignVCenter, f"第{i + 1}次")
+
+                painter.setPen(QPen(result_color))
+                painter.drawText(QRectF(item_x + 100, record_y, 40, item_height), Qt.AlignCenter, result_text)
+
+                painter.setPen(QPen(COLORS['text_dark']))
+                painter.drawText(QRectF(item_x + 140, record_y, 100, item_height), Qt.AlignVCenter, f"{record['score']}分")
+
+                star_text = '★' * record['stars'] + '☆' * (3 - record['stars'])
+                painter.setPen(QPen(COLORS['warning']))
+                painter.drawText(QRectF(item_x + 240, record_y, 120, item_height), Qt.AlignVCenter, star_text)
+
         self.game_manager.result_buttons = []
-        button_y = card_y + 320
+        button_y = card_y + 500
         button_width = 130
         button_spacing = 20
 
