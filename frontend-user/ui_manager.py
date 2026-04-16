@@ -234,7 +234,7 @@ class UIManager(QWidget):
             return
 
         card_width = 550
-        card_height = 450
+        card_height = 580  # 增加高度以容纳历史得分
         card_x = (SCREEN_WIDTH - card_width) // 2
         card_y = (SCREEN_HEIGHT - card_height) // 2
         card_rect = QRectF(card_x, card_y, card_width, card_height)
@@ -283,8 +283,53 @@ class UIManager(QWidget):
                     painter.setPen(QPen(COLORS['text_light']))
                     painter.drawText(QRectF(star_x - 15, star_y - 15, 30, 30), Qt.AlignCenter, "☆")
 
+        # 展示历史得分记录
+        history_y = card_y + 290
+        font.setPointSize(FONT_SUBTITLE)
+        font.setBold(True)
+        painter.setFont(font)
+        painter.setPen(QPen(COLORS['primary']))
+        painter.drawText(QRectF(card_x, history_y, card_width, 25), Qt.AlignCenter, "最近得分记录")
+        history_y += 30
+
+        score_history = self.game_manager.data_manager.get_level_score_history(result['level'])
+        if score_history:
+            # 最多展示最近5次
+            show_history = score_history[-5:]
+            font.setPointSize(FONT_SMALL)
+            font.setBold(False)
+            painter.setFont(font)
+            
+            # 计算趋势
+            trend = ""
+            if len(show_history) >= 2:
+                latest = show_history[-1]['score']
+                previous = show_history[-2]['score']
+                if latest > previous:
+                    trend = "↑ 进步啦！"
+                    trend_color = COLORS['success']
+                elif latest < previous:
+                    trend = "↓ 继续加油！"
+                    trend_color = COLORS['danger']
+                else:
+                    trend = "- 保持稳定"
+                    trend_color = COLORS['warning']
+                
+                painter.setPen(QPen(trend_color))
+                painter.drawText(QRectF(card_x, history_y, card_width, 20), Qt.AlignCenter, trend)
+                history_y += 25
+
+            painter.setPen(QPen(COLORS['text_light']))
+            # 展示得分列表
+            for i, record in enumerate(reversed(show_history)):
+                score_text = f"{i+1}. {record['score']} 分"
+                if i == 0:
+                    score_text += " (本次)"
+                painter.drawText(QRectF(card_x + 50, history_y + i * 22, card_width - 100, 22), 
+                               Qt.AlignLeft, score_text)
+
         self.game_manager.result_buttons = []
-        button_y = card_y + 320
+        button_y = card_y + 450
         button_width = 130
         button_spacing = 20
 
