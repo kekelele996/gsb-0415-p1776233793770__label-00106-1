@@ -28,6 +28,7 @@ class DataManager:
                 'highest_level': 1,
                 'level_scores': {},
                 'level_stars': {},  # 添加星级数据
+                'level_history': {},  # 按关卡存储的游戏历史记录
                 'settings': {
                     'music_volume': 0.5,
                     'sfx_volume': 0.7,
@@ -103,9 +104,82 @@ class DataManager:
         self.data['player_data']['settings'][key] = value
         self.save_data()
     
+    def add_level_history(self, level, score, result_type, stars=0):
+        """
+        添加单关卡游戏历史记录
+        
+        Args:
+            level: 关卡号 (int)
+            score: 本局得分 (int)
+            result_type: 结果类型，'win' 表示胜利，'lose' 表示失败 (str)
+            stars: 获得星级，胜利时为1-3，失败时为0 (int)
+        
+        Returns:
+            None
+        
+        说明:
+            每关最多保留最近20条记录，按时间戳倒序排列
+        """
+        import time
+        if 'level_history' not in self.data['player_data']:
+            self.data['player_data']['level_history'] = {}
+        
+        level_key = str(level)
+        if level_key not in self.data['player_data']['level_history']:
+            self.data['player_data']['level_history'][level_key] = []
+        
+        history_entry = {
+            'score': score,
+            'result': result_type,
+            'stars': stars,
+            'timestamp': int(time.time())
+        }
+        self.data['player_data']['level_history'][level_key].append(history_entry)
+        
+        # 每关只保留最近20条记录
+        if len(self.data['player_data']['level_history'][level_key]) > 20:
+            self.data['player_data']['level_history'][level_key] = self.data['player_data']['level_history'][level_key][-20:]
+        
+        self.save_data()
+    
+    def get_level_history(self, level, limit=None):
+        """
+        获取指定关卡的游戏历史记录
+        
+        Args:
+            level: 关卡号 (int)
+            limit: 返回最近N条记录，None表示返回全部 (int, optional)
+        
+        Returns:
+            list: 历史记录列表，每条记录包含：
+                - score: 得分 (int)
+                - result: 结果类型 'win'|'lose' (str)
+                - stars: 星级 (int)
+                - timestamp: Unix时间戳 (int)
+            列表按时间正序排列，最新记录在最后
+        """
+        if 'level_history' not in self.data['player_data']:
+            return []
+        
+        level_key = str(level)
+        history = self.data['player_data']['level_history'].get(level_key, [])
+        if limit:
+            return history[-limit:]
+        return history
+    
+    def get_all_level_history(self):
+        """
+        获取所有关卡的游戏历史记录
+        
+        Returns:
+            dict: 以关卡号为key，历史记录列表为value的字典
+        """
+        return self.data['player_data'].get('level_history', {})
+    
     def reset_progress(self):
         """重置进度"""
         self.data['player_data']['highest_level'] = 1
         self.data['player_data']['level_scores'] = {}
         self.data['player_data']['level_stars'] = {}
+        self.data['player_data']['level_history'] = {}
         self.save_data()

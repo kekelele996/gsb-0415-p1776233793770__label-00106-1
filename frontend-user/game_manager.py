@@ -435,6 +435,8 @@ class GameManager:
             self.sound_manager.play_sound('win')
         else:
             self.sound_manager.play_sound('lose')
+        # 记录所有游戏结果到历史（包括胜利和失败）
+        self.data_manager.add_level_history(self.current_level, score, result_type, stars)
         self.result_data = {'type': result_type, 'score': score, 'target_score': target_score,
                            'level': self.current_level, 'stars': stars}
         self.state = 'result'
